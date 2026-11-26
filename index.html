@@ -171,7 +171,7 @@ if(/细/.test(t))amp=10;if(/弱|无力|虚/.test(t))amp=Math.min(amp,8);if(/洪/
 if(/滑/.test(t))w=.13;if(/弦|紧/.test(t))w=.055;if(/紧/.test(t))amp=Math.max(amp,22);if(/涩/.test(t)){w=.1;amp=12}if(/濡/.test(t)){amp=10;base=-6}
 return {amp,w,base,per,txt:t}}
 const O=a=>a.map(x=>({t:x[0],ok:x[2]?1:0,why:x[2]?x[1]:'',hint:x[2]?'':x[1]}));
-const CASES=RAW.map((r,i)=>({id:'c'+i+r.n+r.d,name:r.n,sex:r.x,age:r.a,disease:r.d,cat:r.c,chronic:!!r.m,chief:r.ch,complaint:r.say,
+const CASES=RAW.map((r,i)=>({id:'c'+i+r.n+r.d,name:r.n,sp:r.sp,bk:r.bk||[],sex:r.x,age:r.a,disease:r.d,cat:r.c,chronic:!!r.m,chief:r.ch,complaint:r.say,
 shirt:r.s,skin:SKIN[i%SKIN.length],hair:/^(6|7|8)\d/.test(r.a)?'#bdb6ad':['#2b2018','#3a2a20','#1f1712'][i%3],need:r.need||4,
 qs:r.q.map(x=>({g:x[0],q:x[1],a:x[2],k:x[3]})),
 tongue:{body:TB[r.tg[0]]||TB['淡红'],coat:(TC[r.tg[1]]||TC['薄白']),spots:/瘀/.test(r.tg[2]),txt:r.tg[2]},pulse:pp(r.pu),
@@ -205,6 +205,7 @@ const BANK={
 '汗证':[['心血不足证','养血补心','归脾汤','自汗或盗汗、心悸少寐、神疲气短、面色不华']],
 '痹证':[['肝肾亏虚证','培补肝肾，舒筋止痛','独活寄生汤','痹证日久、腰膝酸软、关节屈伸不利、肌肉瘦削'],['行痹（风邪偏胜）','祛风通络，散寒除湿','防风汤','关节疼痛游走不定']],
 '痛经':[['肾气亏损证','补肾益精，养血止痛','益肾调经汤','经后小腹隐痛喜按、经量少、腰骶酸痛'],['气滞血瘀证','理气行滞，化瘀止痛','膈下逐瘀汤','经前小腹胀痛拒按、乳房胀痛']]};
+CASES.forEach(c=>{if(c.bk.length)BANK[c.disease]=(BANK[c.disease]||[]).concat(c.bk)});
 const ALLHERBS=[...new Set(CASES.flatMap(c=>c.rx.map(x=>x[0]).concat(c.herbs.extra)))];
 const gen=h=>{const s=(h||'').split('。')[0];return /[他她]/.test(s)?'这一项和本例的四诊信息对不上，再看看病历本。':s+'。'};
 function mix(c){const same=CASES.filter(o=>o!==c&&o.disease===c.disease),bank=BANK[c.disease]||[];
@@ -223,7 +224,7 @@ const KEYS={2:'syn',3:'meth',4:'fml',6:'tw'};
 let save={};try{save=JSON.parse(localStorage.getItem('zty-save')||'{}')||{}}catch(e){save={}}
 const persist=()=>{try{localStorage.setItem('zty-save',JSON.stringify(save))}catch(e){}};
 const tot=()=>Object.values(save).reduce((a,b)=>a+b,0);
-const rank=()=>{const t=tot();return t>=80?'名医':t>=45?'主治医':t>=15?'坐堂医':'学徒'};
+const rank=()=>{const t=tot();return t>=160?'名医':t>=90?'主治医':t>=30?'坐堂医':'学徒'};
 const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 let S=null;
 
@@ -336,14 +337,14 @@ const mood=S.stage>=7?72:S.stage>=6?66:62;
 $('#app').className='wrap full';
 $('#app').innerHTML=`<div class="game${S.recOpen?' recOpen':''}">
 <div class="colL">
-<aside class="card ptc">${person(c,mood)}<div><h2>${c.name}</h2><div class="meta">${c.sex} · ${c.age}</div><div class="meta">得分 <b style="color:var(--red)">${S.score}</b> · 主诉：${c.chief}</div></div>
+<aside class="card ptc">${person(c,mood)}<div><h2>${c.name}</h2><div class="meta">${c.sex} · ${c.age}${c.sp?' · '+c.sp+'代述':''}</div><div class="meta">得分 <b style="color:var(--red)">${S.score}</b> · 主诉：${c.chief}</div></div>
 <div class="row" style="margin-top:8px"><button class="btn ghost recBtn" data-a="rec">病历本</button><button class="btn ghost" data-a="home">← 候诊区</button></div></aside>
 <section class="card tk"><h3 style="font-size:19px;margin-bottom:8px">诊疗任务</h3><ol class="tasks">${STG.map((s,i)=>`<li class="${i===S.stage?'on':i<S.stage?'ok':''}"><i>${i<S.stage?'✓':i+1}</i>${s}</li>`).join('')}</ol></section>
 <aside class="card rec">${recPanel()}${S.recOpen?'<div class="row"><button class="btn ghost" data-a="rec">收起</button></div>':''}</aside>
 </div>
 <button class="scrim" data-a="rec" aria-label="关闭病历本"></button>
 <section class="card colR"><div class="ph">诊室对话 <span class="meta" style="font-family:inherit;font-weight:400;font-size:13px">${c.name}</span></div>
-<div class="chat" id="chat" aria-live="polite">${S.log.map(m=>`<div class="b ${m.w} ${m.cls||''}"><small>${m.w==='doc'?'我':m.w==='pt'?c.name:'带教老师'}</small>${m.t}</div>`).join('')}</div></section>
+<div class="chat" id="chat" aria-live="polite">${S.log.map(m=>`<div class="b ${m.w} ${m.cls||''}"><small>${m.w==='doc'?'我':m.w==='pt'?(c.sp||c.name):'带教老师'}</small>${m.t}</div>`).join('')}</div></section>
 <section class="card colM"><div class="steps stepsM">${STG.map((s,i)=>`<span class="${i===S.stage?'on':i<S.stage?'ok':''}">${i<S.stage?'✓ ':''}${s}</span>`).join('')}</div>
 <div class="stage">我的诊病过程 · 第 ${S.stage+1} / ${STG.length} 步</div>
 <div class="act">${actPanel()}</div></section></div>`;
