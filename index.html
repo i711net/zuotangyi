@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>坐堂医 · 中医诊病</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 安静、可信的医馆，老师在旁边带教
+   IDEA: 坐堂医馆：药柜抽屉作门头，病历本记下四诊所得
+   PICTURE: 来诊病人 + 对话 + 舌象/脉象图，游戏本身就是画面
+   COLOUR and TYPE: 药柜木色门头、朱砂红点题、青黛色表示医生；Noto Serif SC 标题 + Noto Sans SC 正文
+   LAYOUT: 左边是病人和病历本，右边是诊室对话和操作；手机上依次为病人、操作、病历 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#15120f);--ink:light-dark(#231a12,#eee5d8);--mute:light-dark(#6f6356,#a99b8a);--card:light-dark(#fff,#1f1a15);--line:light-dark(#e6ddd0,#3a3027);--wood:#4a2f1d;--red:light-dark(#b8321f,#ff7a68);--rbg:light-dark(#fbebe7,#3a1d19);--qing:light-dark(#2a6a65,#78cbc1);--qbg:light-dark(#e6f1ef,#1b2d2b);--gold:#d9a441}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;margin:0;line-height:1.15;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{background:var(--wood);color:#f6ead8;background-image:repeating-linear-gradient(90deg,transparent 0 118px,rgba(0,0,0,.28) 118px 121px),repeating-linear-gradient(0deg,transparent 0 54px,rgba(0,0,0,.28) 54px 57px)}
+.top .in{max-width:1180px;margin:0 auto;padding:14px max(4vw,14px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-family:"Noto Serif SC",serif;font-weight:900;font-size:26px;letter-spacing:.08em;background:#f6ead8;color:var(--wood);padding:2px 12px;border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.top .sub{opacity:.85;font-size:14px}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:26px}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.hero p{color:var(--mute);max-width:36em}
+.how{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.how li{display:flex;gap:12px;align-items:flex-start}
+.how i{flex:none;font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-family:"Noto Serif SC",serif;font-weight:900}
+.queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pc{display:flex;flex-direction:column;gap:10px}
+.pc .hd{display:flex;gap:12px;align-items:center}
+.pc .ppl{width:74px;height:80px;flex:none;color:var(--ink)}
+.pc h3{font-size:20px}
+.meta{color:var(--mute);font-size:14px}
+.say{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.stars{color:var(--gold);letter-spacing:2px;font-size:18px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.qing{background:var(--qing);color:#fff}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr);grid-template-areas:"pt main" "rec main";gap:18px;align-items:start}
+.ptc{grid-area:pt;text-align:center}.main{grid-area:main}.rec{grid-area:rec}
+.ptc .ppl{width:150px;height:160px;color:var(--ink)}
+.ptc h2{font-size:22px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.steps span{flex:none;padding:6px 12px;border-radius:99px;font-size:14px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.steps .on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.steps .ok{color:var(--qing);border-color:var(--qing)}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow-y:auto;padding:4px 2px 8px;scroll-behavior:smooth}
+.b{max-width:86%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.55}
+.b small{display:block;font-size:12px;opacity:.75;margin-bottom:2px}
+.b.pt{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.b.doc{align-self:flex-end;background:var(--qing);color:#fff;border-bottom-right-radius:4px}
+.b.tch{align-self:stretch;max-width:none;background:var(--rbg);border-left:4px solid var(--red);border-radius:8px}
+.b.tch.good{background:var(--qbg);border-left-color:var(--qing)}
+.act{border-top:1px solid var(--line);margin-top:10px;padding-top:14px}
+.act h3{font-size:19px;margin-bottom:10px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}
+.qg{margin-bottom:10px}
+.qg .gl{font-size:13px;color:var(--mute);margin-bottom:4px}
+.qs{display:flex;flex-wrap:wrap;gap:8px}
+.q{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:left}
+.q:hover:not(:disabled){border-color:var(--qing)}
+.q:disabled{opacity:.45;cursor:default}
+.q.got{background:var(--qbg);border-color:var(--qing);opacity:1}
+.opts{display:grid;gap:8px}
+.opt{min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:left;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--red)}
+.opt:disabled{text-decoration:line-through;opacity:.5;cursor:default}
+.herbs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.h{min-height:44px;min-width:76px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-family:"Noto Serif SC",serif;font-weight:600;font-size:16px}
+.h.sel{background:var(--wood);color:#f6ead8;border-color:var(--wood)}
+.h.bad{outline:2px solid var(--red)}
+.h.miss{outline:2px dashed var(--qing)}
+.look{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.lk{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.lk .tg{width:120px;height:128px}
+.lk .pw{width:100%;height:70px;color:var(--red)}
+.lk p{margin:6px 0 0;font-weight:700}
+.cover{height:128px;display:grid;place-items:center;color:var(--mute)}
+.rec h3{font-size:19px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+.rl{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:4px 10px;font-size:15px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rl:last-child{border:0}
+.rl dt{color:var(--mute)}.rl dd{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--qbg);color:var(--qing);padding:2px 9px;border-radius:6px;font-size:14px}
+.empty{color:var(--mute)}
+.res{text-align:center;padding:6px 0 4px}
+.res .big{font-size:44px;color:var(--gold);letter-spacing:6px}
+.rx{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+.rx td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.rx td:last-child{text-align:right;white-space:nowrap}
+.rx tr.add td:first-child::after{content:" 加";color:var(--red);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+a{color:var(--qing)}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.game{grid-template-columns:minmax(0,1fr);grid-template-areas:"pt" "main" "rec"}.ptc{display:flex;gap:14px;align-items:center;text-align:left}.ptc .ppl{width:90px;height:96px;flex:none}.chat{max-height:300px}}
+@media(max-width:420px){.look{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.chat{scroll-behavior:auto}.pop{animation:none!important}}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <span class="logo">坐堂医</span>
+  <span class="sub">中医诊病学习游戏</span>
+  <span class="sp"></span>
+  <span class="pill" id="rk"></span>
+</div></header>
+<main class="wrap" id="app"></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const STG=['问诊','望切','辨证','治法','选方','组方','加减','结算'];
+const BUD=8;
+const CASES=[
+{id:'ks',name:'王先生',sex:'男',age:'32岁 · 快递员',disease:'咳嗽',chief:'咳嗽 3 天',shirt:'#3d6b8c',skin:'#e7bf9a',hair:'#2b2018',
+complaint:'大夫，我咳嗽三天了，晚上咳得都睡不好。',need:4,
+qs:[
+{g:'病因',q:'怎么得的？之前受凉了吗？',a:'前几天下大雨送件，浑身淋透了，第二天就开始咳。',k:'淋雨受寒后起病'},
+{g:'寒热',q:'怕冷还是怕热？发烧吗？',a:'特别怕冷，裹着被子还冷，量了体温 37.8℃。',k:'恶寒发热'},
+{g:'汗',q:'出汗吗？',a:'一点汗都没有，身上干干的。',k:'无汗'},
+{g:'咳痰',q:'有痰吗？什么颜色、稀还是稠？',a:'有痰，白白的，很稀，挺容易咳出来。',k:'痰稀色白'},
+{g:'头身',q:'头和身上难受吗？',a:'头疼，浑身酸痛，跟干了一天重活似的。',k:'头痛、肢体酸楚'},
+{g:'头身',q:'鼻子、嗓子怎么样？',a:'鼻子堵，流清鼻涕，嗓子痒，不怎么疼。',k:'鼻塞流清涕、咽痒'},
+{g:'饮食',q:'口渴吗？想喝冷的还是热的？',a:'不怎么渴，喝点热水舒服些。',k:'口不渴'},
+{g:'饮食',q:'胃口怎么样？',a:'还行，跟平时差不多。'},
+{g:'二便',q:'大小便正常吗？',a:'都正常。'},
+{g:'病史',q:'以前有过慢性病吗？',a:'没有，身体一直挺好。'}],
+tongue:{body:'#e58f88',coat:.55,txt:'舌淡红，苔薄白'},pulse:{amp:26,w:.06,base:-10,txt:'脉浮紧'},
+syn:{title:'这位患者属于哪个证型？',opts:[
+{t:'风寒袭肺证',ok:1,why:'新病、有表证（恶寒发热、无汗、头身痛、脉浮）是外感咳嗽；痰稀白、流清涕、苔薄白、脉紧都指向风寒。'},
+{t:'风热犯肺证',hint:'风热会有痰黄稠、咽痛、口渴、有汗、脉浮数。他痰是稀白的，怕冷，不出汗，也不渴。'},
+{t:'风燥伤肺证',hint:'风燥是干咳、少痰或痰黏难咳、咽干鼻燥。他的痰稀而多，容易咳出。'},
+{t:'痰湿蕴肺证',hint:'痰湿属内伤，多是反复久咳、痰多黏腻、晨起明显、胸闷苔腻。他才咳三天，表证明显。'}]},
+meth:{title:'确立治法',opts:[
+{t:'疏风散寒，宣肺止咳',ok:1,why:'风寒束表、肺气失宣，治疗要一边散寒解表，一边宣通肺气。'},
+{t:'疏风清热，宣肺止咳',hint:'这是风热犯肺的治法。'},
+{t:'疏风清肺，润燥止咳',hint:'这是风燥伤肺的治法。'},
+{t:'燥湿化痰，理气止咳',hint:'这是痰湿蕴肺的治法。'}]},
+fml:{title:'选用方剂',opts:[
+{t:'三拗汤合止嗽散',ok:1,why:'三拗汤（麻黄、杏仁、甘草）宣肺散寒；止嗽散疏风润肺、止咳化痰。'},
+{t:'桑菊饮',hint:'桑菊饮辛凉轻剂，用于风热犯肺。'},
+{t:'桑杏汤',hint:'桑杏汤清宣凉润，用于温燥伤肺。'},
+{t:'二陈汤合三子养亲汤',hint:'这是痰湿蕴肺的主方。'}]},
+herbs:{need:['麻黄','杏仁','甘草','桔梗','荆芥','紫菀','百部','白前','陈皮'],extra:['桑叶','菊花','连翘','薄荷','沙参','芦根'],
+why:'三拗汤：麻黄、杏仁、甘草；止嗽散：桔梗、荆芥、紫菀、百部、白前、陈皮、甘草（甘草两方共用）。'},
+tw:{say:'大夫，这两天咳出来的痰多了，黏糊糊的，胸口发闷。',see:'复查：舌苔转为白腻',title:'这种情况怎么加减？',opts:[
+{t:'加半夏、厚朴、茯苓',ok:1,why:'咳嗽痰黏、胸闷、苔腻，是夹有痰湿，加半夏、厚朴、茯苓燥湿化痰。'},
+{t:'加生石膏、桑白皮、黄芩',hint:'这是外寒内热（寒包火）时用的：口渴、咽痛、身热心烦。他没有这些热象。'},
+{t:'加沙参、麦冬',hint:'沙参、麦冬养阴润燥，适合燥咳；痰湿多的时候用，反而更碍湿。'},
+{t:'加党参、黄芪',hint:'表邪还没解，过早补气容易留邪。'}]},
+rx:[['麻黄',6],['杏仁',10],['甘草',6],['桔梗',10],['荆芥',10],['紫菀',10],['百部',10],['白前',10],['陈皮',6],['半夏',10,1],['厚朴',10,1],['茯苓',15,1]],
+notes:'外感咳嗽先辨寒热：痰色、咽痛与否、口渴与否、有汗无汗、脉浮紧还是浮数。表证没解之前不要急着止咳收敛，也不要早用补药。'},
+
+{id:'wt',name:'李阿姨',sex:'女',age:'45岁 · 超市收银员',disease:'胃痛',chief:'胃痛 1 天',shirt:'#9c4a5e',skin:'#ecc6a4',hair:'#3a2a20',
+complaint:'大夫，我胃疼得厉害，从昨天晚上一直疼到现在。',need:4,
+qs:[
+{g:'病因',q:'疼之前吃了什么？',a:'昨天下午太热，一口气吃了半个冰西瓜，晚上就疼起来了。',k:'过食生冷后起病'},
+{g:'疼痛',q:'怎么个疼法？急不急？',a:'一阵阵绞着疼，来得特别急。',k:'胃痛暴作'},
+{g:'寒热',q:'捂热乎了会好点吗？',a:'抱着热水袋能好些，一吹空调就疼得更厉害。',k:'得温痛减、遇寒加重'},
+{g:'寒热',q:'怕冷吗？',a:'胃那块儿怕冷，身上倒还好。',k:'胃脘畏寒'},
+{g:'饮食',q:'口渴吗？想喝什么？',a:'嘴里没味儿，不渴，就想喝口热水。',k:'口淡不渴、喜热饮'},
+{g:'饮食',q:'有没有反酸、打嗝有馊味、肚子胀？',a:'没有，也不怎么胀。',k:'无嗳腐吞酸、无胀满'},
+{g:'病史',q:'以前胃经常不舒服吗？',a:'平时胃挺好的，很少疼。',k:'既往无胃病'},
+{g:'情志',q:'最近心情怎么样？生过气吗？',a:'还行，没跟谁生气。'},
+{g:'二便',q:'大便怎么样？',a:'正常的。'},
+{g:'睡眠',q:'睡得好吗？',a:'疼得昨晚没怎么睡。'}],
+tongue:{body:'#eca8a1',coat:.5,txt:'舌淡，苔薄白'},pulse:{amp:22,w:.08,base:0,txt:'脉弦紧'},
+syn:{title:'这位患者属于哪个证型？',opts:[
+{t:'寒邪客胃证',ok:1,why:'生冷入胃后突然急痛，得温痛减、遇寒加重，口淡不渴、喜热饮，脉弦紧，是寒邪凝滞、胃气不通。'},
+{t:'饮食伤胃证',hint:'饮食伤胃应有胀满拒按、嗳腐吞酸、吐后痛减。她没有反酸、嗳腐，也不胀。'},
+{t:'肝气犯胃证',hint:'肝气犯胃多由情志诱发，胀痛连胁、嗳气频繁。她没生气，痛和吃冷的直接相关。'},
+{t:'脾胃虚寒证',hint:'虚寒是久病隐痛、喜温喜按、空腹痛甚、神疲乏力。她是突然发作的急痛，以前胃也很好，属于实证。'}]},
+meth:{title:'确立治法',opts:[
+{t:'温胃散寒，行气止痛',ok:1,why:'寒者温之；寒凝则气滞，所以要配合行气止痛。'},
+{t:'消食导滞，和胃止痛',hint:'这是饮食伤胃的治法。'},
+{t:'疏肝理气，和胃止痛',hint:'这是肝气犯胃的治法。'},
+{t:'温中健脾，和胃止痛',hint:'这是脾胃虚寒的治法，偏补虚；她是实寒。'}]},
+fml:{title:'选用方剂',opts:[
+{t:'香苏散合良附丸',ok:1,why:'良附丸（高良姜、香附）温胃散寒、理气止痛；香苏散（香附、紫苏叶、陈皮、甘草）理气散寒。'},
+{t:'保和丸',hint:'保和丸消食导滞，用于饮食伤胃。'},
+{t:'柴胡疏肝散',hint:'柴胡疏肝散用于肝气犯胃。'},
+{t:'黄芪建中汤',hint:'黄芪建中汤用于脾胃虚寒。'}]},
+herbs:{need:['高良姜','香附','紫苏叶','陈皮','炙甘草'],extra:['柴胡','白芍','山楂','神曲','黄芪','桂枝','黄连'],
+why:'良附丸：高良姜、香附；香苏散：香附、紫苏叶、陈皮、炙甘草（香附两方共用）。'},
+tw:{say:'大夫，我还觉得胸口闷，有点恶心想吐，一点都不想吃东西。',see:'进一步问：吃西瓜那顿还吃了不少烧烤',title:'这种情况怎么加减？',opts:[
+{t:'加枳实、神曲、鸡内金、制半夏、生姜',ok:1,why:'胸脘痞闷、纳呆、恶心欲吐，是寒夹食滞：枳实、神曲、鸡内金消食导滞，半夏、生姜温胃降逆。'},
+{t:'加黄连、吴茱萸',hint:'这是左金丸，用于肝胃郁热、吞酸嘈杂。'},
+{t:'加党参、黄芪',hint:'实邪未去，不宜早补。'},
+{t:'加柴胡、白芍',hint:'柴胡、白芍疏肝柔肝，用于肝气郁滞，这里不对证。'}]},
+rx:[['高良姜',6],['香附',10],['紫苏叶',10],['陈皮',10],['炙甘草',6],['枳实',10,1],['神曲',10,1],['鸡内金',10,1],['制半夏',9,1],['生姜','3片',1]],
+notes:'胃痛先分虚实寒热：新病急痛、拒按多实；久病隐痛、喜按多虚。寒邪客胃和脾胃虚寒都喜温，关键看病程和痛势。'},
+
+{id:'bm',name:'张老师',sex:'女',age:'38岁 · 中学教师',disease:'不寐',chief:'失眠近 2 个月',shirt:'#5b6f3c',skin:'#efcdb0',hair:'#1f1712',
+complaint:'大夫，我最近老睡不好觉，快两个月了。',need:4,
+qs:[
+{g:'睡眠',q:'是睡不着，还是睡着了容易醒？',a:'躺下很久才睡着，梦特别多，一点动静就醒。',k:'难以入睡、多梦易醒'},
+{g:'病因',q:'最近工作或生活有什么变化？',a:'这学期带毕业班，天天熬夜备课，操心得很。',k:'思虑劳倦'},
+{g:'心神',q:'会心慌吗？记性怎么样？',a:'常常心慌，还特别忘事，上课差点讲错。',k:'心悸健忘'},
+{g:'精神',q:'白天精神怎么样？',a:'整天没精神，浑身没劲，手脚发软。',k:'神疲肢倦'},
+{g:'饮食',q:'胃口怎么样？',a:'吃得很少，没胃口，多吃一点肚子就胀。',k:'食少纳呆'},
+{g:'头身',q:'头晕吗？',a:'站起来猛了会头晕眼花。',k:'头晕目眩'},
+{g:'月经',q:'月经怎么样？',a:'量比以前少，颜色淡。',k:'经少色淡'},
+{g:'情志',q:'心里烦吗？容易发火吗？',a:'不怎么烦，就是累。',k:'无急躁易怒'},
+{g:'寒热',q:'手心发热、夜里出汗、腰酸吗？',a:'这些都没有。'},
+{g:'口',q:'口苦吗？有痰吗？',a:'不苦，也没痰。'}],
+tongue:{body:'#f0b6b0',coat:.32,txt:'舌淡，苔薄'},pulse:{amp:8,w:.1,base:4,txt:'脉细无力'},
+syn:{title:'这位患者属于哪个证型？',opts:[
+{t:'心脾两虚证',ok:1,why:'思虑劳倦伤及心脾：心血不足则失眠多梦、心悸健忘；脾虚则食少、神疲肢倦；气血不能上荣，所以头晕、舌淡、脉细无力。'},
+{t:'肝火扰心证',hint:'肝火会有急躁易怒、口干口苦、目赤、舌红苔黄、脉弦数。她不烦，也不口苦，舌是淡的。'},
+{t:'痰热扰心证',hint:'痰热会有胸闷脘痞、泛恶嗳气、口苦、苔黄腻、脉滑数。她没痰，苔薄。'},
+{t:'心肾不交证',hint:'心肾不交是阴虚火旺：腰膝酸软、五心烦热、潮热盗汗、舌红少苔、脉细数。这些她都没有。'}]},
+meth:{title:'确立治法',opts:[
+{t:'补益心脾，养血安神',ok:1,why:'虚则补之：益气健脾以生血，养心血以安神。'},
+{t:'疏肝泻火，镇心安神',hint:'这是肝火扰心的治法。'},
+{t:'清化痰热，和中安神',hint:'这是痰热扰心的治法。'},
+{t:'滋阴降火，交通心肾',hint:'这是心肾不交的治法。'}]},
+fml:{title:'选用方剂',opts:[
+{t:'归脾汤',ok:1,why:'归脾汤益气补血、健脾养心，是心脾两虚的代表方。'},
+{t:'龙胆泻肝汤',hint:'龙胆泻肝汤用于肝火扰心。'},
+{t:'黄连温胆汤',hint:'黄连温胆汤用于痰热扰心。'},
+{t:'六味地黄丸合交泰丸',hint:'这是心肾不交的主方。'}]},
+herbs:{need:['人参','白术','黄芪','当归','炙甘草','茯神','远志','酸枣仁','龙眼肉','木香'],extra:['龙胆草','栀子','黄连','竹茹','半夏','柴胡'],
+why:'归脾汤：人参、白术、黄芪、当归、炙甘草、茯神、远志、酸枣仁、龙眼肉、木香（煎时加生姜、大枣）。木香理气醒脾，使补而不滞。'},
+tw:{say:'大夫，这一周更严重了，几乎整夜都睡不着。',see:'其他症状和之前差不多',title:'这种情况怎么加减？',opts:[
+{t:'加五味子、夜交藤、合欢皮、柏子仁',ok:1,why:'不寐较重时，加五味子、夜交藤、合欢皮、柏子仁养心安神。'},
+{t:'加熟地黄、白芍、阿胶',hint:'这是心血不足比较明显时加的，用来养血。她现在最突出的是失眠加重，应该加强养心安神。'},
+{t:'加生龙骨、生牡蛎、磁石',hint:'重镇安神药偏于治实证或惊悸，质重碍胃；她脾虚食少，不太合适。'},
+{t:'加黄连、栀子',hint:'苦寒清热，用于火热扰心；虚证用了会更伤脾胃。'}]},
+rx:[['人参','6 g（或党参 15 g）'],['白术',10],['黄芪',15],['当归',10],['炙甘草',6],['茯神',15],['远志',6],['酸枣仁',15],['龙眼肉',10],['木香',6],['五味子',6,1],['夜交藤',15,1],['合欢皮',15,1],['柏子仁',10,1]],
+notes:'不寐先分虚实：实证多为肝火、痰热，以心烦、口苦、苔黄为辨；虚证多为心脾两虚、心肾不交、心胆气虚。心脾两虚的关键是"失眠 + 心悸健忘 + 食少神疲 + 舌淡脉细"。'}
+];
+const KEYS={2:'syn',3:'meth',4:'fml',6:'tw'};
+let save={};try{save=JSON.parse(localStorage.getItem('zty-save')||'{}')||{}}catch(e){save={}}
+const persist=()=>{try{localStorage.setItem('zty-save',JSON.stringify(save))}catch(e){}};
+const tot=()=>Object.values(save).reduce((a,b)=>a+b,0);
+const rank=()=>{const t=tot();return t>=9?'名医':t>=6?'主治医':t>=3?'坐堂医':'学徒'};
+const st=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+let S=null;
+
+function person(c,mood){const f=c.sex==='女';return `<svg viewBox="0 0 120 130" class="ppl" aria-hidden="true">
+<ellipse cx="60" cy="127" rx="44" ry="3.5" fill="currentColor" opacity=".12"/>
+<path d="M14 128 Q16 88 60 84 Q104 88 106 128Z" fill="${c.shirt}"/>
+<path d="M14 128 Q16 88 60 84 L60 128Z" fill="#000" opacity=".08"/>
+<path d="M49 84 L60 97 L71 84Z" fill="#fff" opacity=".9"/>
+<rect x="52" y="68" width="16" height="18" rx="6" fill="${c.skin}"/>
+${f?`<path d="M33 56 Q28 18 60 18 Q92 18 87 56 Q88 76 95 88 Q78 76 80 46 Q60 36 40 46 Q42 76 25 88 Q32 76 33 56Z" fill="${c.hair}"/>`:''}
+<ellipse cx="60" cy="50" rx="24" ry="27" fill="${c.skin}"/>
+<path d="M60 24 Q84 24 84 50 Q78 70 60 77Z" fill="#000" opacity=".05"/>
+${f?`<path d="M36 46 Q38 24 60 23 Q82 24 84 46 Q72 34 60 33 Q48 38 36 46Z" fill="${c.hair}"/>`:`<path d="M35 47 Q33 21 60 21 Q87 21 85 47 Q79 32 60 32 Q41 32 35 47Z" fill="${c.hair}"/>`}
+<circle cx="51" cy="53" r="2.4" fill="#2a1d14"/><circle cx="69" cy="53" r="2.4" fill="#2a1d14"/>
+<path d="M45 ${mood>66?46:44} L55 ${mood>66?45:47} M75 ${mood>66?46:44} L65 ${mood>66?45:47}" stroke="#2a1d14" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M53 66 Q60 ${mood} 67 66" stroke="#8a4b3b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>`}
+function tongue(t){return `<svg viewBox="0 0 160 170" class="tg" role="img" aria-label="${t.txt}">
+<defs><filter id="bl"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<path d="M8 22 Q80 -4 152 22 Q150 36 140 38 Q80 26 20 38 Q10 36 8 22Z" fill="#7d3530"/>
+<path d="M26 34 Q80 22 134 34 Q146 92 118 140 Q80 176 42 140 Q14 92 26 34Z" fill="${t.body}"/>
+<path d="M26 34 Q80 22 134 34 Q146 92 118 140 Q100 156 80 160 Q120 100 26 34Z" fill="#000" opacity=".06"/>
+<ellipse cx="80" cy="78" rx="34" ry="40" fill="#fffaf2" opacity="${t.coat}" filter="url(#bl)"/>
+<path d="M80 42 L80 122" stroke="#000" stroke-opacity=".13" stroke-width="2" stroke-linecap="round"/>
+</svg>`}
+function pulse(p){const W=300,H=70,per=75;let d='';for(let x=0;x<=W;x+=3){const ph=(x%per)/per;const y=H/2+p.base-p.amp*Math.exp(-(((ph-.25)/p.w)**2));d+=(x?'L':'M')+x+' '+y.toFixed(1)}
+return `<svg viewBox="0 0 ${W} ${H}" class="pw" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="currentColor" stroke-opacity=".15" stroke-dasharray="4 4"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>`}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function header(){$('#rk').innerHTML=`称号 <b>${rank()}</b> · ${st(Math.min(3,Math.floor(tot()/3)))}`}
+
+function home(){S=null;header();
+$('#app').innerHTML=`<section class="hero">
+<div><h1>今天坐堂，<br>候诊的有 ${CASES.length} 位</h1>
+<p>病人一开始只会说最难受的那个症状。你要一句一句地问，望舌、切脉，然后辨证、立法、选方、配药。每一步都要选对，才能往下走。</p></div>
+<ol class="how card">
+<li><i>问</i><div><b>问诊</b>：一共 ${BUD} 次提问机会，问到关键信息会记进病历；问了无关的会扣一点分。</div></li>
+<li><i>辨</i><div><b>辨证、立法、选方</b>：选错了不给答案，只给提示，让你回头再想。</div></li>
+<li><i>方</i><div><b>组方、加减</b>：从药斗里抓出整首方，再根据复诊时的变化加减。</div></li>
+</ol></section>
+<h2 style="font-size:24px;margin-bottom:14px">候诊区</h2>
+<div class="queue">${CASES.map((c,i)=>`<article class="card pc">
+<div class="hd">${person(c,62)}<div><h3>${c.name}</h3><div class="meta">${c.sex} · ${c.age}</div><div class="stars" aria-label="最好成绩">${save[c.id]?st(save[c.id]):'<span class="meta">未接诊</span>'}</div></div></div>
+<div class="say">"${c.complaint}"</div>
+<button class="btn" data-a="start" data-i="${i}">${save[c.id]?'再诊一次':'接诊'}</button></article>`).join('')}</div>
+<p class="note">病例依据《中医内科学》常见证型编写，剂量为教学参考，仅供学习，不能作为诊疗依据。完整理论可以到<a href="https://zhongyi.120360.xyz" target="_blank" rel="noopener">学中医网站</a>复习。</p>`;
+window.scrollTo(0,0)}
+
+function start(i){const c=CASES[i];
+S={c,stage:0,asked:new Set,clues:[],score:100,lost:[],log:[{w:'pt',t:c.complaint}],rec:{},sel:new Set,herbTry:0,dis:new Set,pool:shuffle(c.herbs.need.concat(c.herbs.extra)),look:{t:0,p:0}};
+render();window.scrollTo(0,0)}
+const lose=(n,why)=>{S.score=Math.max(0,S.score-n);S.lost.push([why,n])};
+const say=(w,t,cls)=>S.log.push({w,t,cls});
+
+function ask(qi){const q=S.c.qs[qi];if(S.asked.has(qi)||S.asked.size>=BUD)return;S.asked.add(qi);say('doc',q.q);say('pt',q.a);
+if(q.k)S.clues.push(q.k);else lose(2,'无关提问：'+q.q);render()}
+function toLook(){const c=S.c;if(S.clues.length<c.need&&S.asked.size<BUD){say('tch',`老师：关键信息还不够（已经问到 ${S.clues.length}/${c.need} 条）。想想十问歌，寒热、汗、病因、饮食这些都问了吗？`);render();return}
+if(S.clues.length<c.need){const m=c.need-S.clues.length;lose(5*m,`漏问关键信息 ${m} 条`);say('tch',`老师：提问机会用完了，还漏了 ${m} 条关键信息，扣分。下次问得更有针对性一些。`)}
+S.stage=1;say('tch','老师：问得差不多了，看看舌象，再摸摸脉。','good');render()}
+function look(k){S.look[k]=1;const c=S.c;if(k==='t'){S.rec.tongue=c.tongue.txt;say('doc','请把舌头伸出来我看看。');say('pt','啊——')}else{S.rec.pulse=c.pulse.txt;say('doc','手放这儿，我给你把把脉。')}render()}
+function pick(i){const key=KEYS[S.stage],o=S.c[key].opts[i];if(S.dis.has(key+i))return;
+if(o.ok){S.rec[key]=o.t;say('doc','我的判断：'+o.t);say('tch','✓ '+o.why,'good');S.stage++;
+if(S.stage===5)say('tch',`老师：方子定下来了，现在从药斗里把「${S.rec.fml}」的药抓出来。`,'good');render();return}
+S.dis.add(key+i);lose(8,(key==='tw'?'加减':STG[S.stage])+'选错：'+o.t);say('doc','我觉得是：'+o.t);say('tch','✗ '+o.hint);render()}
+function herb(n){if(S.stage!==5)return;S.sel.has(n)?S.sel.delete(n):S.sel.add(n);render()}
+function herbOk(){const need=S.c.herbs.need,extra=[...S.sel].filter(h=>!need.includes(h)),miss=need.filter(h=>!S.sel.has(h));
+if(!extra.length&&!miss.length){say('tch','✓ 药抓齐了。'+S.c.herbs.why,'good');S.stage=6;const t=S.c.tw;say('tch','—— 三天后复诊 ——','good');say('pt',t.say);say('tch','老师：'+t.see+'。');render();return}
+S.herbTry++;lose(6,'组方不准（第 '+S.herbTry+' 次）');
+say('tch',`✗ 多抓了 ${extra.length} 味，漏了 ${miss.length} 味。`+(S.herbTry>=2?'红框是多抓的，虚线框是漏掉的。':'再想想这首方由哪几个小方组成。'));S.hint=S.herbTry>=2;render()}
+function settle(){const n=S.score>=90?3:S.score>=70?2:1;S.stars=n;if(!save[S.c.id]||save[S.c.id]<n){save[S.c.id]=n;persist()}header()}
+
+function recPanel(){const c=S.c,r=S.rec;const row=(l,v)=>`<div class="rl"><dt>${l}</dt><dd>${v||'<span class="empty">—</span>'}</dd></div>`;
+return `<h3>病历本 <span class="meta">${c.name}</span></h3><dl style="margin:0">
+${row('主诉',c.chief)}
+${row('四诊',S.clues.length?`<div class="chips">${S.clues.map(k=>`<span class="chip">${k}</span>`).join('')}</div>`:'')}
+${row('舌象',r.tongue)}${row('脉象',r.pulse)}${row('辨证',r.syn&&('<b>'+r.syn+'</b>'))}${row('治法',r.meth)}${row('方剂',r.fml)}${row('加减',r.tw)}</dl>`}
+
+function actPanel(){const c=S.c;
+if(S.stage===0){const gs=[...new Set(c.qs.map(q=>q.g))];
+return `<div class="bar"><h3 style="margin:0">问诊：选一个问题问病人</h3><span class="meta">提问机会 ${BUD-S.asked.size}/${BUD} · 关键信息 ${S.clues.length}/${c.need}+</span></div>
+${gs.map(g=>`<div class="qg"><div class="gl">${g}</div><div class="qs">${c.qs.map((q,i)=>q.g!==g?'':`<button class="q ${S.asked.has(i)&&q.k?'got':''}" data-a="ask" data-i="${i}" ${S.asked.has(i)||S.asked.size>=BUD?'disabled':''}>${q.q}</button>`).join('')}</div></div>`).join('')}
+<button class="btn qing" data-a="toLook">问完了，去望舌切脉 →</button>`}
+if(S.stage===1){return `<h3>望舌 · 切脉</h3><div class="look">
+<div class="lk">${S.look.t?tongue(c.tongue)+`<p>${c.tongue.txt}</p>`:`<div class="cover">舌象未看</div><button class="btn ghost" data-a="look" data-k="t">望舌</button>`}</div>
+<div class="lk">${S.look.p?`<div class="cover" style="height:auto;padding:20px 0">${pulse(c.pulse)}</div><p>${c.pulse.txt}</p>`:`<div class="cover">脉象未诊</div><button class="btn ghost" data-a="look" data-k="p">切脉</button>`}</div></div>
+${S.look.t&&S.look.p?`<button class="btn qing" data-a="next">四诊合参，开始辨证 →</button>`:''}`}
+if(KEYS[S.stage]){const key=KEYS[S.stage],s=c[key];
+return `<h3>${STG[S.stage]==='加减'?'复诊加减：':STG[S.stage]+'：'}${s.title}</h3><div class="opts">${s.opts.map((o,i)=>`<button class="opt" data-a="pick" data-i="${i}" ${S.dis.has(key+i)?'disabled':''}>${o.t}</button>`).join('')}</div>`}
+if(S.stage===5){const need=c.herbs.need;
+return `<div class="bar"><h3 style="margin:0">组方：抓出「${S.rec.fml}」的药</h3><span class="meta">已选 ${S.sel.size} 味</span></div>
+<div class="herbs">${S.pool.map(h=>{let cl=S.sel.has(h)?'sel':'';if(S.hint){if(S.sel.has(h)&&!need.includes(h))cl+=' bad';if(!S.sel.has(h)&&need.includes(h))cl+=' miss'}return `<button class="h ${cl}" data-a="herb" data-n="${h}" aria-pressed="${S.sel.has(h)}">${h}</button>`}).join('')}</div>
+<button class="btn" data-a="herbOk" ${S.sel.size?'':'disabled'}>开方</button>`}
+if(S.stage===7){if(!S.stars)settle();
+return `<div class="res pop"><div class="big">${st(S.stars)}</div><h3 style="font-size:24px">${S.c.name} · ${S.c.disease}（${S.rec.syn}）</h3><div class="meta">得分 ${S.score} / 100</div></div>
+<h3 style="margin-top:14px">处方 · ${S.rec.fml}加减</h3>
+<table class="rx"><tbody>${c.rx.map(r=>`<tr class="${r[2]?'add':''}"><td>${r[0]}</td><td>${typeof r[1]==='number'?r[1]+' g':r[1]}</td></tr>`).join('')}</tbody></table>
+<p class="meta" style="margin:0">剂量为教材常用量，仅供学习参考。</p>
+<h3 style="margin-top:16px">辨证要点</h3><p style="margin:4px 0">${c.notes}</p>
+${S.lost.length?`<details style="margin-top:10px"><summary>扣分明细（${S.lost.length} 项）</summary><ul>${S.lost.map(l=>`<li>${l[0]}：−${l[1]}</li>`).join('')}</ul></details>`:'<p class="chip" style="display:inline-block">全程无失误</p>'}
+<div class="row"><button class="btn" data-a="home">回候诊区</button><button class="btn ghost" data-a="start" data-i="${CASES.indexOf(c)}">再诊一次</button><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://zhongyi.120360.xyz" target="_blank" rel="noopener">去学中医网站复习</a></div>`}
+return ''}
+
+function render(){const c=S.c;header();
+if(S.stage===6&&S.rec.tw){S.stage=7}
+const mood=S.stage>=7?72:S.stage>=6?66:62;
+$('#app').innerHTML=`<div class="game">
+<aside class="card ptc">${person(c,mood)}<div><h2>${c.name}</h2><div class="meta">${c.sex} · ${c.age}</div><div class="meta">得分 <b style="color:var(--red)">${S.score}</b></div></div></aside>
+<section class="card main"><div class="steps" role="list">${STG.map((s,i)=>`<span role="listitem" class="${i===S.stage?'on':i<S.stage?'ok':''}">${i<S.stage?'✓ ':''}${s}</span>`).join('')}</div>
+<div class="chat" id="chat" aria-live="polite">${S.log.map(m=>`<div class="b ${m.w} ${m.cls||''}"><small>${m.w==='doc'?'我':m.w==='pt'?c.name:'带教老师'}</small>${m.t}</div>`).join('')}</div>
+<div class="act">${actPanel()}</div>
+<div class="row" style="margin-top:12px"><button class="btn ghost" data-a="home">← 回候诊区</button></div></section>
+<aside class="card rec">${recPanel()}</aside></div>`;
+const ch=$('#chat');ch.scrollTop=ch.scrollHeight}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
+if(a==='start')start(i);else if(a==='home')home();else if(a==='ask')ask(i);else if(a==='toLook')toLook();else if(a==='look')look(b.dataset.k);
+else if(a==='next'){S.stage=2;render()}else if(a==='pick')pick(i);else if(a==='herb')herb(b.dataset.n);else if(a==='herbOk')herbOk()});
+home();
+}
+</script>
+</body>
+</html>
