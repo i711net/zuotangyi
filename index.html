@@ -357,7 +357,7 @@ return `<div class="res pop"><div class="big">${st(S.stars)}</div><h3 style="fon
 <p class="meta" style="margin:0">剂量为教材常用量，仅供学习参考。</p>
 <h3 style="margin-top:16px">辨证要点</h3><p style="margin:4px 0">${c.notes}</p>
 ${S.lost.length?`<details style="margin-top:10px"><summary>扣分明细（${S.lost.length} 项）</summary><ul>${S.lost.map(l=>`<li>${l[0]}：−${l[1]}</li>`).join('')}</ul></details>`:'<p class="chip" style="display:inline-block">全程无失误</p>'}
-<div class="row"><button class="btn qing" data-a="ov" data-k="${c.disease}">本病证型总览</button><button class="btn" data-a="home">回候诊区</button><button class="btn ghost" data-a="start" data-i="${S.ci}">再诊一次</button><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://zhongyi.120360.xyz" target="_blank" rel="noopener">去学中医网站复习</a></div>`}
+<div class="row"><button class="btn qing" data-a="ov" data-k="${c.disease}">本病证型总览</button><button class="btn" data-a="home">回候诊区</button><button class="btn ghost" data-a="start" data-i="${S.ci}">再诊一次</button><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://zhongyi.120360.xyz" target="_blank" rel="noopener">去学中医网站复习</a><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="https://zhongyi.120360.xyz/#ai=${encodeURIComponent(c.disease)}" target="_blank" rel="noopener">用智能助手查「${c.disease}」</a></div>`}
 return ''}
 
 function render(){const c=S.c;header();
@@ -386,7 +386,20 @@ addEventListener('resize',setHH);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,i=+b.dataset.i;
 if(a==='ov'){ovPage(b.dataset.k)}else if(a==='backgame'){render()}else if(a==='filter'){F=b.dataset.k;home()}else if(a==='rand'){const n=CASES.map((c,i)=>i).filter(i=>!save[CASES[i].id]);const p=n.length?n:CASES.map((c,i)=>i);start(p[Math.floor(Math.random()*p.length)])}else if(a==='rec'){S.recOpen=!S.recOpen;render()}else if(a==='start')start(i);else if(a==='home')home();else if(a==='ask')ask(i);else if(a==='toLook')toLook();else if(a==='look')look(b.dataset.k);
 else if(a==='next'){S.stage=2;render()}else if(a==='pick')pick(i);else if(a==='herb')herb(b.dataset.n);else if(a==='herbOk')herbOk()});
-home();
+/* 外部直达链接（学中医「智能助手」会用到）：
+   #接诊/病名/证型 → 直接接诊该证型的病例（没有这个证型就随机接诊同病病例）
+   #证型/病名     → 打开该病的证型总览 */
+function fromHash(){const h=decodeURIComponent(location.hash.replace(/^#\/?/,''));if(!h)return false;
+const p=h.split('/'),nz=x=>String(x||'').replace(/[（(][^）)]*[）)]/g,'').replace(/\s/g,'').replace(/证$/,'');
+const clear=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
+if(p[0]==='接诊'||p[0]==='case'){const d=p[1],s=p[2];
+ let i=CASES.findIndex(c=>c.disease===d&&s&&nz(c.raw.syn.find(o=>o[2])[0])===nz(s));
+ if(i<0){const pool=CASES.map((c,k)=>k).filter(k=>CASES[k].disease===d);if(pool.length)i=pool[Math.floor(Math.random()*pool.length)]}
+ clear();if(i>=0){start(i);return true}}
+if(p[0]==='证型'||p[0]==='ov'){clear();if(CASES.some(c=>c.disease===p[1])){ovPage(p[1]);return true}}
+return false}
+addEventListener('hashchange',()=>{fromHash()});
+if(!fromHash())home();
 }
 </script>
 </body>
